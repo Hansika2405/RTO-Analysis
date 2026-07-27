@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Returns & RTO Cost Optimization & Risk Analytics</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="styles.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <i class="fa-solid fa-chart-line-up brand-icon"></i>
+                <div class="brand-text">
+                    <h1>RTO Shield</h1>
+                    <span>Risk & Ops Analytics</span>
+                </div>
+            </div>
+            <nav class="nav-menu">
+                <button class="nav-item active" onclick="switchTab('exec-summary')">
+                    <i class="fa-solid fa-rectangle-list"></i> Executive Summary
+                </button>
+                <button class="nav-item" onclick="switchTab('geography')">
+                    <i class="fa-solid fa-map-location-dot"></i> Geography Analytics
+                </button>
+                <button class="nav-item" onclick="switchTab('category-seller')">
+                    <i class="fa-solid fa-tags"></i> Category & Sellers
+                </button>
+                <button class="nav-item" onclick="switchTab('customer-risk')">
+                    <i class="fa-solid fa-users-gear"></i> Customer Risk
+                </button>
+                <button class="nav-item" onclick="switchTab('what-if')">
+                    <i class="fa-solid fa-sliders"></i> Risk What-If Simulator
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="platform-stats">
+                    <div class="stat-row">
+                        <span>Database:</span>
+                        <span class="status-badge green">SQLite Active</span>
+                    </div>
+                    <div class="stat-row">
+                        <span>Status:</span>
+                        <span class="status-badge purple">Fact View Ready</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <header class="main-header">
+                <div class="header-title">
+                    <h2 id="page-title">Executive Summary</h2>
+                    <p id="page-subtitle">Platform-level RTO cost diagnostic and unit economics impact waterfall.</p>
+                </div>
+                <div class="header-actions">
+                    <div class="date-badge">
+                        <i class="fa-regular fa-calendar-days"></i>
+                        <span>Last 12 Months (FY25-26)</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- TAB 1: EXECUTIVE SUMMARY -->
+            <section id="tab-exec-summary" class="tab-content active">
+                <div class="kpi-grid">
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon blue"><i class="fa-solid fa-box-open"></i></div>
+                        <div class="kpi-info">
+                            <h3>Shipped Orders</h3>
+                            <p class="kpi-value" id="kpi-shipped">-</p>
+                            <span class="kpi-trend neutral">Completed Cohort</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon red"><i class="fa-solid fa-truck-ramp-box"></i></div>
+                        <div class="kpi-info">
+                            <h3>RTO Orders</h3>
+                            <p class="kpi-value" id="kpi-rto">-</p>
+                            <span class="kpi-trend red" id="kpi-rto-rate-badge">- RTO Rate</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon purple"><i class="fa-solid fa-money-bill-transfer"></i></div>
+                        <div class="kpi-info">
+                            <h3>Total Reverse Logistics Cost</h3>
+                            <p class="kpi-value" id="kpi-reverse-cost">-</p>
+                            <span class="kpi-trend purple" id="kpi-cost-per-order-badge">₹- / order</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass">
+                        <div class="kpi-icon green"><i class="fa-solid fa-sack-dollar"></i></div>
+                        <div class="kpi-info">
+                            <h3>Gross Order Value (GOV)</h3>
+                            <p class="kpi-value" id="kpi-gov">-</p>
+                            <span class="kpi-trend green" id="kpi-net-revenue-share">- Net Rev</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2-col">
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>RTO Monthly Trend vs. Rolling 3M Baseline</h3>
+                            <p>Analyzing month-on-month RTO rate swings against seasonal baselines.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-monthly-trend"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>Financial Impact & Revenue Loss Waterfall</h3>
+                            <p>Tracking leakage from Gross Order Value to Net Profit (₹ INR).</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-waterfall"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 2: GEOGRAPHY ANALYTICS -->
+            <section id="tab-geography" class="tab-content">
+                <div class="grid-2-col">
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>RTO Rate & Reverse Costs by City Tier</h3>
+                            <p>Tier-3 and Tier-2 areas experience structurally higher delivery refusal rates.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-city-tier"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>Top 10 High-Cost Pincode Concentration</h3>
+                            <p>Visualizing where logistics spend is most heavily lost.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-pincode-cost"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-card glass">
+                    <div class="table-header">
+                        <h3>Geographic Diagnostic Breakdown</h3>
+                        <p>Detailed performance index across 15 simulated cities and tiers.</p>
+                    </div>
+                    <div class="table-container">
+                        <table id="table-geography">
+                            <thead>
+                                <tr>
+                                    <th>City</th>
+                                    <th>City Tier</th>
+                                    <th>Shipped Orders</th>
+                                    <th>RTO Orders</th>
+                                    <th>RTO Rate (%)</th>
+                                    <th>Reverse Logistics Cost</th>
+                                    <th>Avg Cost / RTO</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded dynamically via app.js -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 3: CATEGORY & SELLERS -->
+            <section id="tab-category-seller" class="tab-content">
+                <div class="grid-2-col">
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>RTO Rate by Product Category</h3>
+                            <p>Apparel and Footwear exhibit elevated rates due to sizing inconsistencies.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-category"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>Reverse Logistics Cost Share by Category</h3>
+                            <p>Total cost impact per category based on return volume and item weights.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-category-cost"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="table-card glass">
+                    <div class="table-header">
+                        <h3>Seller Outlier Leaderboard (z-score > 1.5x Peers)</h3>
+                        <p>Sellers with RTO rates significantly above their category average. Minimum threshold: 15 shipped orders.</p>
+                    </div>
+                    <div class="table-container">
+                        <table id="table-sellers">
+                            <thead>
+                                <tr>
+                                    <th>Seller ID</th>
+                                    <th>Product Category</th>
+                                    <th>Seller Rating</th>
+                                    <th>Shipped Orders</th>
+                                    <th>RTO Orders</th>
+                                    <th>Seller RTO Rate (%)</th>
+                                    <th>Category Avg (%)</th>
+                                    <th>Z-Score Outlier</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Loaded dynamically -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 4: CUSTOMER RISK SEGMENTS -->
+            <section id="tab-customer-risk" class="tab-content">
+                <div class="grid-2-col">
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>First-Order (New) vs. Repeat Customers RTO</h3>
+                            <p>First-time customers have no transaction history and display structurally higher risk.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-customer-segment"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>"Risk Memory" Cohort RTO Rate</h3>
+                            <p>RTO likelihood based on the customer's prior transaction returns count.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-risk-memory"></canvas>
+                        </div>
+                    </div>
+                </div>
+                <div class="kpi-grid" style="margin-top: 2rem;">
+                    <div class="kpi-card glass" style="flex: 1;">
+                        <div class="kpi-info">
+                            <h3>Z-Test Result: COD vs Prepaid RTO Gap</h3>
+                            <p class="kpi-value" style="font-size: 1.6rem; margin-top: 0.5rem;" id="ztest-status">Analyzing...</p>
+                            <span class="kpi-trend" id="ztest-pvalue">p-value: -</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass" style="flex: 1;">
+                        <div class="kpi-info">
+                            <h3>Chi-Square: Category Independence</h3>
+                            <p class="kpi-value" style="font-size: 1.6rem; margin-top: 0.5rem;" id="chi2-cat-status">Analyzing...</p>
+                            <span class="kpi-trend" id="chi2-cat-pvalue">p-value: -</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass" style="flex: 1;">
+                        <div class="kpi-info">
+                            <h3>Chi-Square: City Tier Independence</h3>
+                            <p class="kpi-value" style="font-size: 1.6rem; margin-top: 0.5rem;" id="chi2-tier-status">Analyzing...</p>
+                            <span class="kpi-trend" id="chi2-tier-pvalue">p-value: -</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TAB 5: RISK SCORING & WHAT-IF SIMULATOR -->
+            <section id="tab-what-if" class="tab-content">
+                <!-- Top Panel: Model performance metrics -->
+                <div class="grid-3-col" style="margin-bottom: 2rem;">
+                    <div class="kpi-card glass">
+                        <div class="kpi-info">
+                            <h3>Logistic Regression AUC</h3>
+                            <p class="kpi-value" id="kpi-auc-lr">0.6700</p>
+                            <span class="kpi-trend neutral">Pre-dispatch Risk Predictor</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass">
+                        <div class="kpi-info">
+                            <h3>Random Forest AUC</h3>
+                            <p class="kpi-value" id="kpi-auc-rf">0.6549</p>
+                            <span class="kpi-trend neutral">Complex Tree Benchmark</span>
+                        </div>
+                    </div>
+                    <div class="kpi-card glass">
+                        <div class="kpi-info">
+                            <h3>Decision Criteria</h3>
+                            <p class="kpi-value" style="font-size: 1.5rem; margin-top: 0.5rem; color: var(--accent-blue);">Logistic Regression</p>
+                            <span class="kpi-trend neutral">Recommended for Production Explainability</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Simulation interface -->
+                <div class="simulator-panel glass">
+                    <div class="sim-controls">
+                        <h3>Interactive Pre-Dispatch Prepaid Nudge Simulator</h3>
+                        <p class="sim-desc">
+                            Adjust the model risk score threshold. Orders with an RTO probability above this threshold will require a prepaid nudge. 
+                            <strong>Assumption:</strong> 40% of flagged COD users convert to prepaid (RTO drops to 8%), and 55% drop off (GOV loss).
+                        </p>
+                        <div class="slider-container">
+                            <label for="threshold-slider">Risk Threshold: <span id="threshold-val">0.45</span></label>
+                            <input type="range" id="threshold-slider" min="0.0" max="1.0" step="0.05" value="0.45">
+                            <div class="slider-ticks">
+                                <span>Strict (0.0)</span>
+                                <span>Optimal (0.45)</span>
+                                <span>No Action (1.0)</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="sim-results">
+                        <div class="sim-metric">
+                            <span class="label">Flagged COD Orders:</span>
+                            <span class="value" id="sim-flagged-pct">-</span>
+                        </div>
+                        <div class="sim-metric">
+                            <span class="label">Overall RTO Rate:</span>
+                            <span class="value" id="sim-rto-rate">-</span>
+                        </div>
+                        <div class="sim-metric">
+                            <span class="label">Saved RTO Cost:</span>
+                            <span class="value green" id="sim-saved-cost">-</span>
+                        </div>
+                        <div class="sim-metric">
+                            <span class="label">Lost Gross Order Value:</span>
+                            <span class="value red" id="sim-lost-gov">-</span>
+                        </div>
+                        <div class="sim-metric highlighted">
+                            <span class="label">Net Financial Margin Impact:</span>
+                            <span class="value" id="sim-profit-delta">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2-col" style="margin-top: 2rem;">
+                    <!-- Optimization curve chart -->
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>Prepaid Nudge Optimization Frontier</h3>
+                            <p>Margin Change vs. GOV Volume Loss across risk thresholds. Optimal threshold maximizes the net contribution margin.</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-simulation-curve"></canvas>
+                        </div>
+                    </div>
+                    <!-- Model coefficients chart -->
+                    <div class="chart-card glass">
+                        <div class="chart-header">
+                            <h3>Pre-Dispatch Model Coefficients</h3>
+                            <p>Interpretable odds multipliers showing risk drivers (Logistic Regression weights).</p>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="chart-coefficients"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Load data.js (from python output) -->
+    <script src="data.js"></script>
+    <!-- Load dashboard application logic -->
+    <script src="app.js"></script>
+</body>
+</html>
